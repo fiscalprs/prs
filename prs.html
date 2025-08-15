@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <meta http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
+  <title>Hello, World!</title>
+</head>
+<body>
+  <h1>
+    Hello, World!
+  </h1>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRS RONDAS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        .bg-primary { background: linear-gradient(135deg, #00ff88, #00cc66); }
+        .bg-primary-dark { background: linear-gradient(135deg, #00cc66, #009944); }
+        .text-primary { color: #00ff88; }
+        .border-primary { border-color: #00ff88; }
+        .bg-secondary { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .text-secondary { color: #f59e0b; }
+        .bg-dark { background: linear-gradient(135deg, #000000, #111111); }
+        .bg-card { background: linear-gradient(135deg, #0a0a0a, #1a1a1a); }
+        .text-neon { color: #00ff88; text-shadow: 0 0 15px #00ff88, 0 0 30px #00ff88; }
+        .border-neon { border-color: #00ff88; box-shadow: 0 0 10px #00ff8866; }
+        .glow { box-shadow: 0 0 25px rgba(0, 255, 136, 0.4); }
+        .card-hover:hover { transform: translateY(-2px); transition: all 0.3s ease; box-shadow: 0 0 30px rgba(0, 255, 136, 0.2); }
+        body { background: linear-gradient(135deg, #000000, #0a0a0a); }
+        .cyber-border { border: 1px solid #00ff88; border-radius: 8px; position: relative; }
+        .cyber-border::before { content: ''; position: absolute; top: -1px; left: -1px; right: -1px; bottom: -1px; background: linear-gradient(45deg, #00ff88, #f59e0b, #00ff88); border-radius: 8px; z-index: -1; opacity: 0.8; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Tela de Login/Cadastro -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-card rounded-lg shadow-2xl p-8 w-full max-w-md cyber-border glow">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-neon mb-2">PRS MONITORAMENTO</h1>
+                <div class="w-20 h-1 bg-secondary mx-auto rounded"></div>
+                <p class="text-gray-300 text-sm mt-2">Sistema de Controle de Rondas</p>
+            </div>
+            
+            <div id="loginForm">
+                <h2 class="text-xl font-semibold mb-6 text-center text-gray-200">Entrar</h2>
+                <div class="space-y-4">
+                    <input type="text" id="loginName" placeholder="Nome completo" class="w-full p-3 bg-gray-800 border border-gray-600 rounded-lg focus:border-neon focus:outline-none text-gray-200 placeholder-gray-400">
+                    <input type="password" id="loginPassword" placeholder="Senha" class="w-full p-3 bg-gray-800 border border-gray-600 rounded-lg focus:border-neon focus:outline-none text-gray-200 placeholder-gray-400">
+                    <button onclick="login()" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-primary-dark transition-all duration-300 glow">Entrar</button>
+                </div>
+                <p class="text-center mt-4 text-gray-300">
+                    Não tem conta? <button onclick="showRegister()" class="text-primary hover:text-secondary transition-colors">Criar conta</button>
+                </p>
+                <p class="text-center mt-2 text-gray-300">
+                    <button onclick="showAdminLogin()" class="text-secondary hover:text-primary transition-colors">Acesso Admin</button>
+                </p>
+            </div>
+
+            <div id="registerForm" class="hidden">
+                <h2 class="text-xl font-semibold mb-6 text-center text-gray-200">Criar Conta</h2>
+                <div class="space-y-4">
+                    <input type="text" id="registerName" placeholder="Nome completo" class="w-full p-3 bg-gray-800 border border-gray-600 rounded-lg focus:border-neon focus:outline-none text-gray-200 placeholder-gray-400">
+                    <input type="text" id="registerPhone" placeholder="Número de telefone" class="w-full p-3 bg-gray-800 border border-gray-600 rounded-lg focus:border-neon focus:outline-none text-gray-200 placeholder-gray-400">
+                    <input type="text" id="registerPosto" placeholder="Posto de trabalho" class="w-full p-3 bg-gray-800 border border-gray-600 rounded-lg focus:border-neon focus:outline-none text-gray-200 placeholder-gray-400">
+                    <input type="password" id="registerPassword" placeholder="Senha" class="w-full p-3 bg-gray-800 border border-gray-600 rounded-lg focus:border-neon focus:outline-none text-gray-200 placeholder-gray-400">
+                    <button onclick="register()" class="w-full bg-primary text-white p-3 rounded-lg hover:bg-primary-dark transition-all duration-300 glow">Criar Conta</button>
+                </div>
+                <p class="text-center mt-4 text-gray-300">
+                    Já tem conta? <button onclick="showLogin()" class="text-primary hover:text-secondary transition-colors">Entrar</button>
+                </p>
+            </div>
+
+            <div id="adminLoginForm" class="hidden">
+                <h2 class="text-xl font-semibold mb-6 text-center text-gray-200">Acesso Admin</h2>
+                <div class="space-y-4">
+                    <input type="password" id="adminPassword" placeholder="Senha do Admin" class="w-full p-3 bg-gray-800 border border-gray-600 rounded-lg focus:border-neon focus:outline-none text-gray-200 placeholder-gray-400">
+                    <button onclick="adminLogin()" class="w-full bg-secondary text-black p-3 rounded-lg hover:bg-yellow-600 transition-all duration-300 glow font-semibold">Entrar como Admin</button>
+                </div>
+                <p class="text-center mt-4 text-gray-300">
+                    <button onclick="showLogin()" class="text-primary hover:text-secondary transition-colors">Voltar ao login</button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela do Vigia -->
+    <div id="vigiaScreen" class="hidden min-h-screen">
+        <header class="bg-dark text-white p-4 border-b border-gray-700">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-neon">PRS MONITORAMENTO</h1>
+                <div class="flex items-center space-x-4">
+                    <span id="vigiaName" class="text-gray-300"></span>
+                    <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-700 transition-colors">Sair</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-4">
+            <div id="plantaoControls" class="bg-card rounded-lg shadow-xl p-6 mb-6 cyber-border card-hover">
+                <h2 class="text-lg font-semibold mb-4 text-gray-200">Controle de Plantão</h2>
+                <div class="flex space-x-4">
+                    <button id="iniciarPlantao" onclick="iniciarPlantao()" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-primary-dark transition-all duration-300 glow">Iniciar Plantão</button>
+                    <button id="finalizarPlantao" onclick="finalizarPlantao()" class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 hidden transition-all duration-300">Finalizar Plantão</button>
+                </div>
+                <div id="plantaoStatus" class="mt-4 text-sm text-gray-300"></div>
+            </div>
+
+            <div id="qrSection" class="bg-card rounded-lg shadow-xl p-6 mb-6 hidden cyber-border card-hover">
+                <h2 class="text-lg font-semibold mb-4 text-gray-200">Leitura de QR Code</h2>
+                <div class="text-center">
+                    <button id="startQrBtn" onclick="startQrScanner()" class="bg-secondary text-black px-8 py-4 rounded-lg hover:bg-yellow-600 mb-4 font-semibold transition-all duration-300 glow">📱 Ler QR Code</button>
+                    <div id="qr-reader" class="w-full max-w-sm mx-auto hidden border-2 border-neon rounded-lg"></div>
+                    <div id="qr-result" class="mt-4"></div>
+                </div>
+            </div>
+
+            <div id="rondasList" class="bg-card rounded-lg shadow-xl p-6 mb-6 cyber-border card-hover">
+                <h2 class="text-lg font-semibold mb-4 text-gray-200">Rondas Realizadas</h2>
+                <div id="rondasContainer" class="space-y-2">
+                    <p class="text-gray-400 text-center">Nenhuma ronda realizada ainda</p>
+                </div>
+            </div>
+
+            <div id="relatorioSection" class="bg-card rounded-lg shadow-xl p-6 hidden cyber-border card-hover">
+                <h2 class="text-lg font-semibold mb-4 text-gray-200">Relatório do Plantão</h2>
+                <div class="space-y-4">
+                    <button onclick="gerarPDF()" class="w-full bg-red-600 text-white p-4 rounded-lg hover:bg-red-700 transition-all duration-300 glow">📄 Baixar Relatório PDF</button>
+                    <button onclick="enviarWhatsApp()" class="w-full bg-green-600 text-white p-4 rounded-lg hover:bg-green-700 transition-all duration-300 glow">📱 Enviar via WhatsApp</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela do Admin -->
+    <div id="adminScreen" class="hidden min-h-screen">
+        <header class="bg-dark text-white p-4 border-b border-gray-700">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-secondary">PRS MONITORAMENTO - ADMIN</h1>
+                <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-700 transition-colors">Sair</button>
+            </div>
+        </header>
+
+        <div class="p-4">
+            <div class="bg-card rounded-lg shadow-xl p-6 mb-6 cyber-border card-hover">
+                <h2 class="text-lg font-semibold mb-4 text-gray-200">Usuários Cadastrados</h2>
+                <div id="usersList" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-card rounded-lg shadow-xl p-6 cyber-border card-hover">
+                <h2 class="text-lg font-semibold mb-4 text-gray-200">Relatórios de Plantões</h2>
+                <div id="plantoesList" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentPlantao = null;
+        let rondas = [];
+        let html5QrCode = null;
+
+        // Dados simulados
+        let users = JSON.parse(localStorage.getItem('prs_users') || '[]');
+        let plantoes = JSON.parse(localStorage.getItem('prs_plantoes') || '[]');
+
+        function showLogin() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('adminLoginForm').classList.add('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('adminLoginForm').classList.add('hidden');
+        }
+
+        function showAdminLogin() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('adminLoginForm').classList.remove('hidden');
+        }
+
+        function register() {
+            const name = document.getElementById('registerName').value;
+            const phone = document.getElementById('registerPhone').value;
+            const posto = document.getElementById('registerPosto').value;
+            const password = document.getElementById('registerPassword').value;
+
+            if (!name || !phone || !posto || !password) {
+                alert('Preencha todos os campos');
+                return;
+            }
+
+            if (users.find(u => u.name === name)) {
+                alert('Usuário já cadastrado com este nome');
+                return;
+            }
+
+            users.push({ name, phone, posto, password });
+            localStorage.setItem('prs_users', JSON.stringify(users));
+            alert('Conta criada com sucesso!');
+            showLogin();
+        }
+
+        function login() {
+            const name = document.getElementById('loginName').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const user = users.find(u => u.name === name && u.password === password);
+            if (user) {
+                currentUser = user;
+                document.getElementById('vigiaName').textContent = `${user.name} - ${user.posto}`;
+                showVigiaScreen();
+            } else {
+                alert('Nome ou senha incorretos');
+            }
+        }
+
+        function adminLogin() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === '102030') {
+                showAdminScreen();
+            } else {
+                alert('Senha do admin incorreta');
+            }
+        }
+
+        function showVigiaScreen() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('vigiaScreen').classList.remove('hidden');
+            document.getElementById('adminScreen').classList.add('hidden');
+            updatePlantaoStatus();
+            loadRondas();
+        }
+
+        function showAdminScreen() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('vigiaScreen').classList.add('hidden');
+            document.getElementById('adminScreen').classList.remove('hidden');
+            loadUsersAdmin();
+            loadPlantoesAdmin();
+        }
+
+        function logout() {
+            currentUser = null;
+            currentPlantao = null;
+            rondas = [];
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('vigiaScreen').classList.add('hidden');
+            document.getElementById('adminScreen').classList.add('hidden');
+            
+            // Limpar formulários
+            document.querySelectorAll('input').forEach(input => input.value = '');
+            showLogin();
+        }
+
+        function iniciarPlantao() {
+            currentPlantao = {
+                id: Date.now(),
+                vigia: currentUser.name,
+                inicio: new Date(),
+                rondas: []
+            };
+            
+            document.getElementById('iniciarPlantao').classList.add('hidden');
+            document.getElementById('finalizarPlantao').classList.remove('hidden');
+            document.getElementById('qrSection').classList.remove('hidden');
+            updatePlantaoStatus();
+        }
+
+        function finalizarPlantao() {
+            if (currentPlantao && !currentPlantao.fim) {
+                currentPlantao.fim = new Date();
+                currentPlantao.rondas = [...rondas];
+                plantoes.push(currentPlantao);
+                localStorage.setItem('prs_plantoes', JSON.stringify(plantoes));
+                
+                document.getElementById('relatorioSection').classList.remove('hidden');
+                document.getElementById('qrSection').classList.add('hidden');
+                document.getElementById('finalizarPlantao').classList.add('hidden');
+                document.getElementById('iniciarPlantao').classList.remove('hidden');
+                updatePlantaoStatus();
+                
+                alert('Plantão finalizado com sucesso! Agora você pode gerar o relatório.');
+            }
+        }
+
+        function updatePlantaoStatus() {
+            const status = document.getElementById('plantaoStatus');
+            if (currentPlantao && !currentPlantao.fim) {
+                status.innerHTML = `<span class="text-neon font-semibold">🟢 Plantão em andamento desde ${currentPlantao.inicio.toLocaleString()}</span>`;
+            } else if (currentPlantao && currentPlantao.fim) {
+                status.innerHTML = `<span class="text-secondary font-semibold">🔴 Plantão finalizado às ${currentPlantao.fim.toLocaleString()}</span>`;
+            } else {
+                status.innerHTML = '<span class="text-gray-400">⚪ Nenhum plantão ativo</span>';
+                document.getElementById('iniciarPlantao').classList.remove('hidden');
+                document.getElementById('relatorioSection').classList.add('hidden');
+            }
+        }
+
+        function startQrScanner() {
+            const qrReader = document.getElementById('qr-reader');
+            qrReader.classList.remove('hidden');
+            
+            html5QrCode = new Html5Qrcode("qr-reader");
+            
+            html5QrCode.start(
+                { facingMode: "environment" },
+                {
+                    fps: 10,
+                    qrbox: { width: 250, height: 250 }
+                },
+                (decodedText, decodedResult) => {
+                    processQrCode(decodedText);
+                    html5QrCode.stop();
+                    qrReader.classList.add('hidden');
+                },
+                (errorMessage) => {
+                    // Erro silencioso durante a leitura
+                }
+            ).catch(err => {
+                alert('Erro ao acessar a câmera. Verifique as permissões.');
+                qrReader.classList.add('hidden');
+            });
+        }
+
+        function processQrCode(qrText) {
+            const agora = new Date();
+            const ronda = {
+                qrCode: qrText,
+                data: agora.toLocaleDateString(),
+                hora: agora.toLocaleTimeString(),
+                timestamp: agora
+            };
+            
+            rondas.push(ronda);
+            
+            document.getElementById('qr-result').innerHTML = `
+                <div class="bg-green-900 border border-neon text-neon px-4 py-3 rounded-lg mb-4 glow">
+                    <strong>✅ QR Code lido com sucesso!</strong><br>
+                    📍 Local: ${qrText}<br>
+                    📅 Data: ${ronda.data}<br>
+                    🕐 Hora: ${ronda.hora}
+                </div>
+            `;
+            
+            loadRondas();
+        }
+
+        function loadRondas() {
+            const container = document.getElementById('rondasContainer');
+            if (rondas.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-center">Nenhuma ronda realizada ainda</p>';
+                return;
+            }
+            
+            container.innerHTML = rondas.map((ronda, index) => `
+                <div class="bg-gray-800 p-4 rounded-lg border-l-4 border-neon hover:bg-gray-700 transition-colors">
+                    <div class="font-semibold text-gray-200">📍 ${ronda.qrCode}</div>
+                    <div class="text-sm text-gray-400">📅 ${ronda.data} às 🕐 ${ronda.hora}</div>
+                    <div class="text-xs text-secondary mt-1">Ronda #${index + 1}</div>
+                </div>
+            `).join('');
+        }
+
+        function gerarPDF() {
+            if (!currentPlantao || !currentPlantao.fim) {
+                alert('Finalize o plantão antes de gerar o relatório!');
+                return;
+            }
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Cabeçalho
+                doc.setFontSize(18);
+                doc.text('PRS MONITORAMENTO - RELATORIO', 20, 25);
+                
+                // Linha separadora
+                doc.setLineWidth(0.5);
+                doc.line(20, 30, 190, 30);
+                
+                // Informações do vigia
+                doc.setFontSize(12);
+                doc.text('DADOS DO VIGIA:', 20, 45);
+                doc.text('Nome: ' + currentUser.name, 20, 55);
+                doc.text('Posto: ' + currentUser.posto, 20, 65);
+                doc.text('Telefone: ' + currentUser.phone, 20, 75);
+                
+                // Informações do plantão
+                doc.text('DADOS DO PLANTAO:', 20, 90);
+                doc.text('Inicio: ' + currentPlantao.inicio.toLocaleString('pt-BR'), 20, 100);
+                doc.text('Fim: ' + currentPlantao.fim.toLocaleString('pt-BR'), 20, 110);
+                
+                const duracao = Math.floor((currentPlantao.fim - currentPlantao.inicio) / (1000 * 60));
+                doc.text('Duracao: ' + Math.floor(duracao / 60) + 'h ' + (duracao % 60) + 'min', 20, 120);
+                
+                // Rondas realizadas
+                doc.text('RONDAS REALIZADAS:', 20, 135);
+                
+                let y = 145;
+                if (currentPlantao.rondas.length === 0) {
+                    doc.text('Nenhuma ronda realizada', 25, y);
+                } else {
+                    currentPlantao.rondas.forEach((ronda, index) => {
+                        doc.text((index + 1) + '. ' + ronda.qrCode, 25, y);
+                        doc.text('Data: ' + ronda.data + ' - Hora: ' + ronda.hora, 30, y + 8);
+                        y += 18;
+                        
+                        if (y > 270) {
+                            doc.addPage();
+                            y = 20;
+                        }
+                    });
+                }
+                
+                // Rodapé
+                doc.setFontSize(8);
+                doc.text('Relatorio gerado em: ' + new Date().toLocaleString('pt-BR'), 20, 285);
+                
+                // Forçar download
+                const fileName = 'PRS_RELATORIO_' + currentUser.name + '_' + Date.now() + '.pdf';
+                doc.save(fileName);
+                
+                alert('PDF gerado com sucesso!');
+                
+            } catch (error) {
+                console.error('Erro ao gerar PDF:', error);
+                alert('Erro ao gerar PDF. Tente novamente.');
+            }
+        }
+
+        function enviarWhatsApp() {
+            if (!currentPlantao || !currentPlantao.fim) {
+                alert('Finalize o plantão antes de enviar o relatório!');
+                return;
+            }
+            
+            try {
+                let mensagem = '🛡️ *PRS MONITORAMENTO - RELATORIO* 🛡️\n\n';
+                mensagem += '👤 *VIGIA:* ' + currentUser.name + '\n';
+                mensagem += '📍 *POSTO:* ' + currentUser.posto + '\n';
+                mensagem += '📱 *TELEFONE:* ' + currentUser.phone + '\n\n';
+                mensagem += '⏰ *HORARIOS:*\n';
+                mensagem += '🟢 *Inicio:* ' + currentPlantao.inicio.toLocaleString('pt-BR') + '\n';
+                mensagem += '🔴 *Fim:* ' + currentPlantao.fim.toLocaleString('pt-BR') + '\n\n';
+                
+                const duracao = Math.floor((currentPlantao.fim - currentPlantao.inicio) / (1000 * 60));
+                mensagem += '⏱️ *Duracao:* ' + Math.floor(duracao / 60) + 'h ' + (duracao % 60) + 'min\n\n';
+                
+                mensagem += '📋 *RONDAS REALIZADAS:*\n';
+                
+                if (currentPlantao.rondas.length === 0) {
+                    mensagem += '❌ Nenhuma ronda realizada\n\n';
+                } else {
+                    currentPlantao.rondas.forEach((ronda, index) => {
+                        mensagem += (index + 1) + '. 📍 *' + ronda.qrCode + '*\n';
+                        mensagem += '   📅 ' + ronda.data + ' - 🕐 ' + ronda.hora + '\n\n';
+                    });
+                }
+                
+                mensagem += '📊 *Total de rondas:* ' + currentPlantao.rondas.length + '\n';
+                mensagem += '📄 Relatorio gerado em: ' + new Date().toLocaleString('pt-BR');
+                
+                // Abrir WhatsApp com a mensagem
+                const url = 'https://wa.me/?text=' + encodeURIComponent(mensagem);
+                window.open(url, '_blank');
+                
+                alert('Redirecionando para o WhatsApp...');
+                
+            } catch (error) {
+                console.error('Erro ao enviar WhatsApp:', error);
+                alert('Erro ao abrir WhatsApp. Tente novamente.');
+            }
+        }
+
+
+
+        function loadUsersAdmin() {
+            const container = document.getElementById('usersList');
+            if (users.length === 0) {
+                container.innerHTML = '<p class="text-gray-400">Nenhum usuário cadastrado</p>';
+                return;
+            }
+            
+            container.innerHTML = users.map((user, index) => `
+                <div class="bg-gray-800 p-4 rounded-lg border border-gray-600 hover:border-neon transition-colors">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="font-semibold text-gray-200">${user.name}</div>
+                            <div class="text-sm text-gray-400">📱 ${user.phone}</div>
+                            <div class="text-sm text-gray-400">📍 ${user.posto}</div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="verPerfilAdmin('${user.name}')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700">Ver Perfil</button>
+                            <button onclick="excluirUsuario(${index})" class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700">Excluir</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadPlantoesAdmin() {
+            const container = document.getElementById('plantoesList');
+            if (plantoes.length === 0) {
+                container.innerHTML = '<p class="text-gray-400">Nenhum plantão registrado</p>';
+                return;
+            }
+            
+            // Ordenar plantões por data (mais recente primeiro)
+            const plantoesOrdenados = [...plantoes].sort((a, b) => new Date(b.inicio) - new Date(a.inicio));
+            
+            container.innerHTML = plantoesOrdenados.map((plantao, index) => {
+                const user = users.find(u => u.name === plantao.vigia);
+                const status = plantao.fim ? '🔴 Finalizado' : '🟢 Em andamento';
+                const statusClass = plantao.fim ? 'text-red-400' : 'text-green-400';
+                
+                return `
+                    <div class="bg-gray-800 p-4 rounded-lg border border-gray-600 hover:border-neon transition-colors">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex-1">
+                                <div class="font-semibold text-gray-200">${plantao.vigia}</div>
+                                <div class="text-sm text-gray-400">📍 ${user ? user.posto : 'N/A'}</div>
+                                <div class="text-sm ${statusClass}">${status}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-xs text-gray-400">ID: ${plantao.id}</div>
+                                <div class="text-xs text-gray-400">${plantao.rondas.length} rondas</div>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-400 mb-3">
+                            🟢 ${new Date(plantao.inicio).toLocaleString('pt-BR')}<br>
+                            ${plantao.fim ? `🔴 ${new Date(plantao.fim).toLocaleString('pt-BR')}` : '⏳ Em andamento'}
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="verRelatorioAdmin(${plantao.id})" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700">Ver Detalhes</button>
+                            <button onclick="exportarPDFAdmin(${plantao.id})" class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700">PDF</button>
+                            <button onclick="enviarWhatsAppAdmin(${plantao.id})" class="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700">WhatsApp</button>
+                            <button onclick="excluirPlantao(${index})" class="bg-gray-600 text-white px-3 py-1 rounded text-sm hover:bg-gray-700">Excluir</button>
+                            ${!plantao.fim ? `<button onclick="finalizarPlantaoAdmin(${plantao.id})" class="bg-yellow-600 text-black px-3 py-1 rounded text-sm hover:bg-yellow-700">Finalizar</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Funções Admin Avançadas
+        function excluirUsuario(index) {
+            if (confirm(`Tem certeza que deseja excluir o usuário ${users[index].name}?`)) {
+                users.splice(index, 1);
+                localStorage.setItem('prs_users', JSON.stringify(users));
+                loadUsersAdmin();
+                alert('Usuário excluído com sucesso!');
+            }
+        }
+
+        function verPerfilAdmin(nomeUsuario) {
+            const user = users.find(u => u.name === nomeUsuario);
+            const plantoesUsuario = plantoes.filter(p => p.vigia === nomeUsuario);
+            
+            let info = `👤 PERFIL DO USUÁRIO\n\n`;
+            info += `Nome: ${user.name}\n`;
+            info += `Telefone: ${user.phone}\n`;
+            info += `Posto: ${user.posto}\n\n`;
+            info += `📊 ESTATÍSTICAS:\n`;
+            info += `Total de plantões: ${plantoesUsuario.length}\n`;
+            info += `Plantões finalizados: ${plantoesUsuario.filter(p => p.fim).length}\n`;
+            info += `Plantões em andamento: ${plantoesUsuario.filter(p => !p.fim).length}\n`;
+            
+            const totalRondas = plantoesUsuario.reduce((total, p) => total + p.rondas.length, 0);
+            info += `Total de rondas: ${totalRondas}`;
+            
+            alert(info);
+        }
+
+        function excluirPlantao(index) {
+            const plantao = plantoes[index];
+            if (confirm(`Tem certeza que deseja excluir o plantão de ${plantao.vigia}?`)) {
+                plantoes.splice(index, 1);
+                localStorage.setItem('prs_plantoes', JSON.stringify(plantoes));
+                loadPlantoesAdmin();
+                alert('Plantão excluído com sucesso!');
+            }
+        }
+
+        function verRelatorioAdmin(plantaoId) {
+            const plantao = plantoes.find(p => p.id === plantaoId);
+            const user = users.find(u => u.name === plantao.vigia);
+            
+            let detalhes = `📋 DETALHES DO PLANTÃO\n\n`;
+            detalhes += `ID: ${plantao.id}\n`;
+            detalhes += `Vigia: ${plantao.vigia}\n`;
+            detalhes += `Posto: ${user ? user.posto : 'N/A'}\n`;
+            detalhes += `Início: ${new Date(plantao.inicio).toLocaleString('pt-BR')}\n`;
+            detalhes += `Fim: ${plantao.fim ? new Date(plantao.fim).toLocaleString('pt-BR') : 'Em andamento'}\n\n`;
+            detalhes += `RONDAS (${plantao.rondas.length}):\n`;
+            
+            plantao.rondas.forEach((ronda, index) => {
+                detalhes += `${index + 1}. ${ronda.qrCode} - ${ronda.data} ${ronda.hora}\n`;
+            });
+            
+            alert(detalhes);
+        }
+
+        function exportarPDFAdmin(plantaoId) {
+            const plantao = plantoes.find(p => p.id === plantaoId);
+            const user = users.find(u => u.name === plantao.vigia);
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Cabeçalho
+            doc.setFontSize(18);
+            doc.setFont(undefined, 'bold');
+            doc.text('PRS RONDAS - RELATÓRIO ADMINISTRATIVO', 20, 25);
+            
+            doc.setLineWidth(0.5);
+            doc.line(20, 30, 190, 30);
+            
+            // Informações do vigia
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text('DADOS DO VIGIA:', 20, 45);
+            
+            doc.setFont(undefined, 'normal');
+            doc.text(`Nome: ${plantao.vigia}`, 20, 55);
+            doc.text(`Posto: ${user ? user.posto : 'N/A'}`, 20, 65);
+            doc.text(`Telefone: ${user ? user.phone : 'N/A'}`, 20, 75);
+            
+            // Informações do plantão
+            doc.setFont(undefined, 'bold');
+            doc.text('DADOS DO PLANTÃO:', 20, 90);
+            
+            doc.setFont(undefined, 'normal');
+            doc.text(`ID: ${plantao.id}`, 20, 100);
+            doc.text(`Início: ${new Date(plantao.inicio).toLocaleString('pt-BR')}`, 20, 110);
+            doc.text(`Fim: ${plantao.fim ? new Date(plantao.fim).toLocaleString('pt-BR') : 'Em andamento'}`, 20, 120);
+            
+            if (plantao.fim) {
+                const duracao = Math.floor((new Date(plantao.fim) - new Date(plantao.inicio)) / (1000 * 60));
+                doc.text(`Duração: ${Math.floor(duracao / 60)}h ${duracao % 60}min`, 20, 130);
+            }
+            
+            // Rondas
+            doc.setFont(undefined, 'bold');
+            doc.text('RONDAS REALIZADAS:', 20, 145);
+            
+            let y = 155;
+            if (plantao.rondas.length === 0) {
+                doc.setFont(undefined, 'normal');
+                doc.text('Nenhuma ronda realizada', 25, y);
+            } else {
+                plantao.rondas.forEach((ronda, index) => {
+                    doc.setFont(undefined, 'bold');
+                    doc.text(`${index + 1}. ${ronda.qrCode}`, 25, y);
+                    doc.setFont(undefined, 'normal');
+                    doc.text(`Data: ${ronda.data} - Hora: ${ronda.hora}`, 30, y + 8);
+                    y += 18;
+                    
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                });
+            }
+            
+            // Rodapé
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= totalPages; i++) {
+                doc.setPage(i);
+                doc.setFontSize(8);
+                doc.text(`Relatório administrativo gerado em: ${new Date().toLocaleString('pt-BR')}`, 20, 285);
+                doc.text(`Página ${i} de ${totalPages}`, 170, 285);
+            }
+            
+            doc.save(`PRS_ADMIN_${plantao.vigia}_${plantao.id}.pdf`);
+        }
+
+        function enviarWhatsAppAdmin(plantaoId) {
+            const plantao = plantoes.find(p => p.id === plantaoId);
+            const user = users.find(u => u.name === plantao.vigia);
+            
+            let mensagem = `🛡️ *PRS RONDAS - RELATÓRIO ADMINISTRATIVO* 🛡️\n\n`;
+            mensagem += `👤 *VIGIA:* ${plantao.vigia}\n`;
+            mensagem += `📍 *POSTO:* ${user ? user.posto : 'N/A'}\n`;
+            mensagem += `📱 *TELEFONE:* ${user ? user.phone : 'N/A'}\n\n`;
+            mensagem += `🆔 *ID PLANTÃO:* ${plantao.id}\n`;
+            mensagem += `⏰ *HORÁRIOS:*\n`;
+            mensagem += `🟢 *Início:* ${new Date(plantao.inicio).toLocaleString('pt-BR')}\n`;
+            mensagem += `🔴 *Fim:* ${plantao.fim ? new Date(plantao.fim).toLocaleString('pt-BR') : 'Em andamento'}\n\n`;
+            
+            if (plantao.fim) {
+                const duracao = Math.floor((new Date(plantao.fim) - new Date(plantao.inicio)) / (1000 * 60));
+                mensagem += `⏱️ *Duração:* ${Math.floor(duracao / 60)}h ${duracao % 60}min\n\n`;
+            }
+            
+            mensagem += `📋 *RONDAS REALIZADAS:*\n`;
+            
+            if (plantao.rondas.length === 0) {
+                mensagem += `❌ Nenhuma ronda realizada\n\n`;
+            } else {
+                plantao.rondas.forEach((ronda, index) => {
+                    mensagem += `${index + 1}. 📍 *${ronda.qrCode}*\n`;
+                    mensagem += `   📅 ${ronda.data} - 🕐 ${ronda.hora}\n\n`;
+                });
+            }
+            
+            mensagem += `📊 *Total de rondas:* ${plantao.rondas.length}\n`;
+            mensagem += `📄 Relatório administrativo gerado em: ${new Date().toLocaleString('pt-BR')}`;
+            
+            const url = `https://wa.me/?text=${encodeURIComponent(mensagem)}`;
+            window.open(url, '_blank');
+        }
+
+        function finalizarPlantaoAdmin(plantaoId) {
+            if (confirm('Tem certeza que deseja finalizar este plantão?')) {
+                const plantao = plantoes.find(p => p.id === plantaoId);
+                plantao.fim = new Date();
+                localStorage.setItem('prs_plantoes', JSON.stringify(plantoes));
+                loadPlantoesAdmin();
+                alert('Plantão finalizado com sucesso!');
+            }
+        }
+
+        // Converter strings de data ao carregar plantões
+        plantoes = plantoes.map(plantao => ({
+            ...plantao,
+            inicio: new Date(plantao.inicio),
+            fim: plantao.fim ? new Date(plantao.fim) : null,
+            rondas: plantao.rondas.map(ronda => ({
+                ...ronda,
+                timestamp: new Date(ronda.timestamp)
+            }))
+        }));
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96f9f0a430de51b8',t:'MTc1NTI3Mzk5NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
